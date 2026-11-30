@@ -9,6 +9,7 @@ description: WiZ smart lights on the local network. Use to find the bulbs, switc
 
 ```bash
 python3 <base>/wiz.py discover                          # IP, MAC, model, firmware, state
+python3 <base>/wiz.py ls                                # the saved presets' names, then discover's list
 python3 <base>/wiz.py on [TARGET...]                    # back on its last setting
 python3 <base>/wiz.py off [TARGET...]
 python3 <base>/wiz.py brightness PERCENT [TARGET...]    # 10-100, turns the bulb on

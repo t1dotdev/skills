@@ -18,6 +18,7 @@ Or run it yourself:
 
 ```bash
 python3 wiz.py discover                      # every bulb that answers: IP, MAC, model, firmware, state
+python3 wiz.py ls                            # your saved presets' names, then the same list
 python3 wiz.py on                            # every bulb, back on its last setting
 python3 wiz.py off 192.168.1.20              # one bulb, by IP
 python3 wiz.py brightness 40                 # 10-100

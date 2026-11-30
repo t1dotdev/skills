@@ -202,6 +202,15 @@ def cmd_discover(s, _args):
     return 0
 
 
+def cmd_ls(s, args):
+    """The saved presets' names, then discover's list."""
+    try:
+        print(f"presets: {', '.join(load_presets()) or 'none'}")
+    except ValueError as e:  # the presets file does not parse
+        sys.exit(str(e))
+    return cmd_discover(s, args)
+
+
 def cmd_set(s, targets, looks):
     """Set the bulbs: {mac: params} sets the bulbs it names; a list goes round the targets in turn."""
     failed, plan, took_set = 0, [], []
@@ -257,6 +266,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("discover", help="list every bulb that answers")
+    sub.add_parser("ls", help="list the saved presets, then every bulb that answers")
     for name in ("on", "off"):
         sub.add_parser(name, help=f"turn bulbs {name}").add_argument("targets", nargs="*", help="IP or MAC; none = all")
     b = sub.add_parser("brightness", help="set brightness 10-100 and turn on")
@@ -273,6 +283,8 @@ def main():
     s = open_socket()
     if args.cmd == "discover":
         return cmd_discover(s, args)
+    if args.cmd == "ls":
+        return cmd_ls(s, args)
     if args.cmd == "brightness":
         looks = [{"state": True, "dimming": args.percent}]
     elif args.cmd == "color":
