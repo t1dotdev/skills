@@ -46,22 +46,30 @@ def preset_key(name):
     return re.sub(r"[\s_]+", "-", name.strip().lower())
 
 
+def preset_looks(p):
+    """One setPilot params per colour of a preset entry, each with the entry's brightness."""
+    if "color" in p and "colors" in p:
+        raise ValueError("use color or colors, not both")
+    colors = p.get("colors", [p["color"]] if "color" in p else [None])
+    if not isinstance(colors, list) or not colors:
+        raise ValueError("colors must be a non-empty list")
+    dimming = {}
+    if "brightness" in p:
+        if not 10 <= p["brightness"] <= 100:
+            raise ValueError(f"brightness must be 10-100, got {p['brightness']}")
+        dimming = {"dimming": p["brightness"]}
+    looks = [{**(parse_color(c) if c is not None else {}), **dimming} for c in colors]
+    if not looks[0]:
+        raise ValueError("sets neither color nor brightness")
+    return looks
+
+
 def load_presets(path=PRESETS_FILE):
-    """{name: setPilot params} from {"name": {"color": COLOR, "brightness": 10-100}}; {} with no file."""
+    """{name: [setPilot params, ...]} from {"name": {"color" or "colors", "brightness"}}; {} with no file."""
     try:
         with open(path) as f:
             raw = json.load(f)
-        presets = {}
-        for name, p in raw.items():
-            params = parse_color(p["color"]) if "color" in p else {}
-            if "brightness" in p:
-                if not 10 <= p["brightness"] <= 100:
-                    raise ValueError(f"brightness must be 10-100, got {p['brightness']}")
-                params["dimming"] = p["brightness"]
-            if not params:
-                raise ValueError("sets neither color nor brightness")
-            presets[preset_key(name)] = params
-        return presets
+        return {preset_key(name): preset_looks(p) for name, p in raw.items()}
     except FileNotFoundError:
         return {}
     except (ValueError, TypeError, AttributeError) as e:
@@ -176,18 +184,21 @@ def cmd_discover(s, _args):
     return 0
 
 
-def cmd_set(s, args, params):
+def cmd_set(s, args, looks):
+    """Each bulb gets the next look in turn: one look for all, or a preset's colours spread over them."""
     failed = 0
     took_set = []
-    for ip in resolve(s, args.targets):
+    # shortcut: colours go round the bulbs in IP order, which the router may reshuffle; key by MAC if that matters.
+    for i, ip in enumerate(resolve(s, args.targets)):
+        params = looks[i % len(looks)]
         reply = request(s, ip, "setPilot", params)
         if reply and reply.get("result", {}).get("success"):
-            took_set.append(ip)
+            took_set.append((ip, params))
         else:
             print(f"{ip}  FAILED: {(reply or {}).get('error', 'no answer')}")
             failed += 1
     time.sleep(0.3)
-    for ip in took_set:  # the readback, not the set's ack, is what to report
+    for ip, params in took_set:  # the readback, not the set's ack, is what to report
         pilot = (request(s, ip, "getPilot") or {}).get("result")
         took = pilot is not None and all(pilot.get(k) == v for k, v in params.items())
         print(f"{ip}  {describe(pilot) if pilot else 'no answer to readback'}"
@@ -234,14 +245,14 @@ def main():
     if args.cmd == "discover":
         return cmd_discover(s, args)
     if args.cmd == "brightness":
-        params = {"state": True, "dimming": args.percent}
+        looks = [{"state": True, "dimming": args.percent}]
     elif args.cmd == "color":
-        params = {"state": True, **args.color}
+        looks = [{"state": True, **args.color}]
     elif args.cmd == "preset":
-        params = {"state": True, **args.preset}
+        looks = [{"state": True, **look} for look in args.preset]
     else:
-        params = {"state": args.cmd == "on"}
-    return cmd_set(s, args, params)
+        looks = [{"state": args.cmd == "on"}]
+    return cmd_set(s, args, looks)
 
 
 if __name__ == "__main__":

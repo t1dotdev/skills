@@ -38,11 +38,12 @@ Presets live on each computer in `~/.config/wiz/presets.json` (`$XDG_CONFIG_HOME
 {
   "default": {"color": "2700k", "brightness": 60},
   "reading": {"color": "4000k", "brightness": 100},
-  "movie": {"color": "#ff8800", "brightness": 30}
+  "movie": {"color": "#ff8800", "brightness": 30},
+  "party": {"colors": ["purple", "#ff1493", "blue"], "brightness": 80}
 }
 ```
 
-Names ignore case, and spaces or underscores read as hyphens: `preset "Read Late"` finds `read-late`. Your agent uses `default` when you ask for light without naming a colour or brightness, and writes this file when you ask it to save one.
+`colors` in place of `color` spreads the list over the bulbs in turn, in IP order: with five bulbs and three colours, the fourth and fifth bulbs start the list again. Names ignore case, and spaces or underscores read as hyphens: `preset "Read Late"` finds `read-late`. Your agent uses `default` when you ask for light without naming a colour or brightness, and writes this file when you ask it to save one.
 
 ## Good to know
 

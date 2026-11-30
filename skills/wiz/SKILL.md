@@ -25,10 +25,10 @@ Each change reads every bulb back and prints what it now shows; a line ending `F
 
 ## Presets
 
-Presets are the user's own, kept on their machine in `~/.config/wiz/presets.json` (under `$XDG_CONFIG_HOME` when that is set), never in this skill. A name maps to a colour, a brightness or both:
+Presets are the user's own, kept on their machine in `~/.config/wiz/presets.json` (under `$XDG_CONFIG_HOME` when that is set), never in this skill. A name maps to a colour, a brightness or both; `colors` in place of `color` spreads a list of colours over the bulbs in turn:
 
 ```json
-{"reading": {"color": "3000k", "brightness": 100}, "movie": {"color": "#ff8800", "brightness": 30}}
+{"reading": {"color": "3000k", "brightness": 100}, "party": {"colors": ["purple", "#ff1493", "blue"], "brightness": 80}}
 ```
 
 - To save, change or delete a preset the user names, edit that file (create it, and its folder, if missing), then run the preset once to show it.
