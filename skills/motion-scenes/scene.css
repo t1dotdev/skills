@@ -1,0 +1,272 @@
+/*
+ * Motion kit for looping scenes: one class per verb.
+ *
+ * A keyframe names only where a move starts (or how it leaves) and every verb
+ * fills both ways, so an element's own style is its place in the finished
+ * take. With no script and under reduced motion that finished take, the rest
+ * frame, is what shows.
+ *
+ * Give each element its beat with `animation-delay`.
+ */
+
+/* ── Arrivals: hidden until the beat, then the element's own style ───────── */
+
+.scene-pop {
+  animation: scene-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* The same arrival with an overshoot: a small object landing. */
+.scene-bounce {
+  animation: scene-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.scene-fade {
+  animation: scene-fade 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* A value rolls into its box from above. Clip the box. */
+.scene-drop-in {
+  animation: scene-drop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+/*
+ * Revealed from the left. For text, one character a step: set
+ * `animation-duration` and `animation-timing-function: steps(n, end)`.
+ * With a linear timing function it fills a bar.
+ */
+.scene-type {
+  animation: scene-type 0.8s steps(20, end) both;
+}
+/* An SVG stroke with pathLength 1 and dasharray "1 2" draws itself on. */
+.scene-draw {
+  animation: scene-draw 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Departures: shown until the beat, then gone. Own style: opacity 0 ───── */
+
+.scene-out {
+  animation: scene-out 0.3s ease-out both;
+}
+/* The value a `scene-drop-in` replaces falls out of the same box. */
+.scene-drop-out {
+  animation: scene-drop-out 0.3s ease-in both;
+}
+
+/* ── Passing effects: they play once and rest as the element was ─────────── */
+
+/* A ring leaves the point that was pressed. Own style: opacity 0. */
+.scene-ripple {
+  animation: scene-ripple 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* One beat of a control: `--pulse` under 1 is a press, over 1 a throb. */
+.scene-pulse {
+  animation: scene-pulse 0.35s ease-out both;
+}
+/* A light band crosses its clipped parent once. Own style: opacity 0. */
+.scene-scan {
+  animation: scene-scan 0.7s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+/* A 0.5 dash thrown along a ray of pathLength 1; own dashoffset -1.2 rests it past the end. */
+.scene-burst {
+  animation: scene-burst 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.scene-spin {
+  animation: scene-spin 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* A ring of pathLength 1, dasharray "1 2", own dashoffset 1.05: it fills, then runs out. */
+.scene-timer {
+  animation: scene-timer 2.6s both;
+}
+
+/* ── Travel ──────────────────────────────────────────────────────────────── */
+
+/*
+ * A toss: x on the outer element, y on the inner one, both on the same beat,
+ * so the path is an arc, up eased out and down eased in, with a squash where
+ * it lands (85% of the way through). Place the outer element where the
+ * object rests; the variables say where it comes from, measured from there:
+ * `--toss-x` on the outer, `--toss-y` (start), `--toss-top` (top of the arc,
+ * above both ends) and `--toss-scale` (starting size over resting size) on
+ * the inner. Give the inner `transform-origin: bottom`.
+ */
+.scene-toss-x {
+  animation: scene-toss-x 0.75s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+.scene-toss-y {
+  animation: scene-toss-y 0.75s both;
+}
+
+/* ── Ambient: the one verb that loops by itself ──────────────────────────── */
+
+/* A status light. Stepped, like a real LED. */
+.scene-led {
+  animation: scene-led 2.4s steps(1, end) infinite;
+}
+
+/* ── The take's own life ─────────────────────────────────────────────────── */
+
+/* The rewind: what the take added fades before the next one starts. */
+.scene-leave {
+  animation: scene-leave 0.4s ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="scene-"] {
+    animation: none !important;
+  }
+}
+
+/* ── Parts drawn by scene.tsx ────────────────────────────────────────────── */
+
+/* The delivered mark. Size and place it; `--scene-done` is its colour. */
+.scene-mark {
+  position: absolute;
+  color: var(--scene-done, #10b981);
+}
+.scene-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+/* The ring of a press, in the ink of the text around it. */
+.scene-tap {
+  position: absolute;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 40%, transparent);
+  opacity: 0;
+}
+
+@keyframes scene-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes scene-drop-in {
+  from {
+    opacity: 0;
+    translate: 0 -100%;
+  }
+}
+@keyframes scene-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes scene-draw {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+}
+@keyframes scene-out {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes scene-drop-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+@keyframes scene-ripple {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  15% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@keyframes scene-pulse {
+  40% {
+    scale: var(--pulse, 0.92);
+  }
+}
+@keyframes scene-scan {
+  from {
+    opacity: 1;
+    translate: -100% 0;
+  }
+  to {
+    opacity: 1;
+    translate: 340% 0;
+  }
+}
+@keyframes scene-burst {
+  from {
+    stroke-dashoffset: 0.6;
+  }
+}
+@keyframes scene-spin {
+  from {
+    rotate: -360deg;
+  }
+}
+@keyframes scene-timer {
+  0% {
+    stroke-dashoffset: 1.05;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  12% {
+    stroke-dashoffset: 0;
+    animation-timing-function: linear;
+  }
+  100% {
+    stroke-dashoffset: 1.05;
+  }
+}
+@keyframes scene-toss-x {
+  from {
+    translate: var(--toss-x) 0;
+  }
+  85%,
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes scene-toss-y {
+  0% {
+    opacity: 0;
+    translate: 0 var(--toss-y, 0.8cqw);
+    scale: var(--toss-scale, 0.58);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    translate: 0 var(--toss-top, -14cqw);
+    scale: 0.9;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6);
+  }
+  85% {
+    translate: 0 0;
+    scale: 1.1 0.88;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes scene-led {
+  85% {
+    opacity: 0.25;
+  }
+}
+@keyframes scene-leave {
+  to {
+    opacity: 0;
+  }
+}
