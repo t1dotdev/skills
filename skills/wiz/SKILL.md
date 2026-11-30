@@ -21,4 +21,5 @@ Each change reads every bulb back and prints what it now shows; a line ending `F
 - Bulbs carry no names on the network: the room names the user sees live in WiZ's cloud app. When the user names one bulb ("the bedroom light"), run `discover` and ask which IP or MAC it is.
 - The router hands out the IPs and may change them; a MAC stays. Prefer the MAC when you note a bulb for later.
 - `discover` listens for 4 seconds; a bulb switched off at the wall answers nothing.
+- Light the user asks for without naming a colour or temperature is warm white: a preset, or 2700-3000k. Cooler white only when they ask for it.
 - `color --help` lists the colour names; `preset --help`, each preset's temperature and brightness.

@@ -15,7 +15,7 @@ NAMES = {
 }
 KELVIN = (2200, 6500)
 PRESETS = {  # white light for screen work: (kelvin, brightness %)
-    "dev": (4000, 90),
+    "dev": (3000, 90),
     "cozy-dev": (3000, 80),
     "evening-cozy-dev": (2700, 70),
 }

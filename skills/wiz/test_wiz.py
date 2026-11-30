@@ -1,7 +1,7 @@
 """Self-check of the colour and preset parsers: python3 test_wiz.py"""
 from wiz import parse_color, parse_preset
 
-assert parse_preset("dev") == {"temp": 4000, "dimming": 90}
+assert parse_preset("dev") == {"temp": 3000, "dimming": 90}
 assert parse_preset("Cozy Dev") == parse_preset("cozy_dev") == {"temp": 3000, "dimming": 80}
 assert parse_preset(" evening cozy dev ") == {"temp": 2700, "dimming": 70}
 try:
