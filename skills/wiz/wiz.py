@@ -2,6 +2,7 @@
 """Control WiZ bulbs on the local network: JSON over UDP port 38899. Python 3 stdlib only."""
 import argparse
 import json
+import os
 import re
 import socket
 import sys
@@ -14,20 +15,9 @@ NAMES = {
     "warm": 2700, "daylight": 5000, "white": 4000, "cool": 6500,
 }
 KELVIN = (2200, 6500)
-PRESETS = {  # white light for screen work: (kelvin, brightness %)
-    "dev": (3000, 90),
-    "cozy-dev": (3000, 80),
-    "evening-cozy-dev": (2700, 70),
-}
-
-
-def parse_preset(text):
-    """A preset's setPilot params; spaces or underscores in the name read as hyphens."""
-    key = re.sub(r"[\s_]+", "-", text.strip().lower())
-    if key not in PRESETS:
-        raise ValueError(f"unknown preset {text!r}: use {', '.join(PRESETS)}")
-    temp, dimming = PRESETS[key]
-    return {"temp": temp, "dimming": dimming}
+# Each machine keeps its own presets here, outside the skill, so none ship with it.
+PRESETS_FILE = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"),
+                            "wiz", "presets.json")
 
 
 def parse_color(text):
@@ -49,6 +39,40 @@ def parse_color(text):
             raise ValueError(f"r,g,b values must be 0-255, got {t}")
         return dict(zip("rgb", rgb))
     raise ValueError(f"unknown colour {text!r}: use {', '.join(NAMES)}, #rrggbb, r,g,b or 2200k-6500k")
+
+
+def preset_key(name):
+    """Spaces or underscores in a preset's name read as hyphens."""
+    return re.sub(r"[\s_]+", "-", name.strip().lower())
+
+
+def load_presets(path=PRESETS_FILE):
+    """{name: setPilot params} from {"name": {"color": COLOR, "brightness": 10-100}}; {} with no file."""
+    try:
+        with open(path) as f:
+            raw = json.load(f)
+        presets = {}
+        for name, p in raw.items():
+            params = parse_color(p["color"]) if "color" in p else {}
+            if "brightness" in p:
+                if not 10 <= p["brightness"] <= 100:
+                    raise ValueError(f"brightness must be 10-100, got {p['brightness']}")
+                params["dimming"] = p["brightness"]
+            if not params:
+                raise ValueError("sets neither color nor brightness")
+            presets[preset_key(name)] = params
+        return presets
+    except FileNotFoundError:
+        return {}
+    except (ValueError, TypeError, AttributeError) as e:
+        raise ValueError(f"{path}: {e}") from e
+
+
+def parse_preset(text, path=PRESETS_FILE):
+    presets = load_presets(path)
+    if preset_key(text) not in presets:
+        raise ValueError(f"unknown preset {text!r} (saved: {', '.join(presets) or 'none'}); presets live in {path}")
+    return presets[preset_key(text)]
 
 
 def open_socket():
@@ -201,9 +225,8 @@ def main():
     c = sub.add_parser("color", help="set colour or white temperature and turn on")
     c.add_argument("color", type=arg(parse_color), help=f"{', '.join(NAMES)}, #rrggbb, r,g,b or 2200k-6500k")
     c.add_argument("targets", nargs="*", help="IP or MAC; none = all")
-    p = sub.add_parser("preset", help="set a white-light preset and turn on")
-    p.add_argument("preset", type=arg(parse_preset),
-                   help=", ".join(f"{n} ({k}K {d}%%)" for n, (k, d) in PRESETS.items()))
+    p = sub.add_parser("preset", help="set a saved preset and turn on")
+    p.add_argument("preset", type=arg(parse_preset), help=f"a name saved in {PRESETS_FILE}")
     p.add_argument("targets", nargs="*", help="IP or MAC; none = all")
     args = ap.parse_args()
 

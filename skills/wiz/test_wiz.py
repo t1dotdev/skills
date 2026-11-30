@@ -1,14 +1,29 @@
 """Self-check of the colour and preset parsers: python3 test_wiz.py"""
-from wiz import parse_color, parse_preset
+import json
+import os
+import tempfile
 
-assert parse_preset("dev") == {"temp": 3000, "dimming": 90}
-assert parse_preset("Cozy Dev") == parse_preset("cozy_dev") == {"temp": 3000, "dimming": 80}
-assert parse_preset(" evening cozy dev ") == {"temp": 2700, "dimming": 70}
-try:
-    parse_preset("party")
-    raise AssertionError("accepted 'party'")
-except ValueError:
-    pass
+from wiz import load_presets, parse_color, parse_preset
+
+with tempfile.TemporaryDirectory() as d:
+    path = os.path.join(d, "presets.json")
+    assert load_presets(path) == {}  # no file yet: no presets, no error
+    with open(path, "w") as f:
+        json.dump({"Read Late": {"color": "2700k", "brightness": 60}, "red": {"color": "red"},
+                   "dim": {"brightness": 20}}, f)
+    assert parse_preset("read late", path) == parse_preset("read_late", path) == {"temp": 2700, "dimming": 60}
+    assert parse_preset("red", path) == {"r": 255, "g": 0, "b": 0}
+    assert parse_preset("dim", path) == {"dimming": 20}
+    bad_files = ({"x": {"color": "mauve"}}, {"x": {"brightness": 5}}, {"x": {}}, {"x": "3000k"}, [1])
+    for bad in [("party", None)] + [("x", b) for b in bad_files]:
+        if bad[1] is not None:
+            with open(path, "w") as f:
+                json.dump(bad[1], f)
+        try:
+            parse_preset(bad[0], path)
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted {bad!r}")
 
 assert parse_color("Red") == {"r": 255, "g": 0, "b": 0}
 assert parse_color("warm") == {"temp": 2700}
