@@ -11,9 +11,16 @@ with tempfile.TemporaryDirectory() as d:
     with open(path, "w") as f:
         json.dump({"Read Late": {"color": "2700k", "brightness": 60}, "red": {"color": "red"},
                    "dim": {"brightness": 20}, "party": {"colors": ["red", "#0000ff"], "brightness": 50},
-                   "desk": {"colors": {"AA:BB:CC:DD:EE:FF": "warm", "112233445566": "#0000ff"}, "brightness": 40}}, f)
+                   "desk": {"colors": {"AA:BB:CC:DD:EE:FF": "warm", "112233445566": "#0000ff"}, "brightness": 40},
+                   "night": {"colors": {"aabbccddeeff": {"color": "2200k", "brightness": 10}, "112233445566": "off",
+                                        "665544332211": "red"}, "brightness": 30},
+                   "mixed": {"colors": [{"brightness": 15}, "off"]}}, f)
     assert parse_preset("desk", path) == {"aabbccddeeff": {"temp": 2700, "dimming": 40},
                                           "112233445566": {"r": 0, "g": 0, "b": 255, "dimming": 40}}
+    assert parse_preset("night", path) == {"aabbccddeeff": {"temp": 2200, "dimming": 10},
+                                           "112233445566": {"state": False},
+                                           "665544332211": {"r": 255, "g": 0, "b": 0, "dimming": 30}}
+    assert parse_preset("mixed", path) == [{"dimming": 15}, {"state": False}]
     assert parse_preset("read late", path) == parse_preset("read_late", path) == [{"temp": 2700, "dimming": 60}]
     assert parse_preset("red", path) == [{"r": 255, "g": 0, "b": 0}]
     assert parse_preset("dim", path) == [{"dimming": 20}]
@@ -22,7 +29,9 @@ with tempfile.TemporaryDirectory() as d:
     bad_files = ({"x": {"color": "mauve"}}, {"x": {"brightness": 5}}, {"x": {}}, {"x": "3000k"}, [1],
                  {"x": {"colors": []}}, {"x": {"colors": "red"}}, {"x": {"colors": ["red", "mauve"]}},
                  {"x": {"color": "red", "colors": ["blue"]}}, {"x": {"colors": {}}},
-                 {"x": {"colors": {"bedroom": "red"}}}, {"x": {"colors": {"aabbccddeeff": "mauve"}}})
+                 {"x": {"colors": {"bedroom": "red"}}}, {"x": {"colors": {"aabbccddeeff": "mauve"}}},
+                 {"x": {"colors": {"aabbccddeeff": {"color": "red", "brightness": 5}}}},
+                 {"x": {"colors": {"aabbccddeeff": {}}}}, {"x": {"colors": [{"color": "mauve"}]}})
     for bad in [("disco", None)] + [("x", b) for b in bad_files]:
         if bad[1] is not None:
             with open(path, "w") as f:

@@ -40,11 +40,11 @@ Presets live on each computer in `~/.config/wiz/presets.json` (`$XDG_CONFIG_HOME
   "reading": {"color": "4000k", "brightness": 100},
   "movie": {"color": "#ff8800", "brightness": 30},
   "party": {"colors": ["purple", "#ff1493", "blue"], "brightness": 80},
-  "evening": {"colors": {"aa:bb:cc:dd:ee:ff": "2700k", "11:22:33:44:55:66": "#ff8800"}, "brightness": 50}
+  "evening": {"colors": {"aa:bb:cc:dd:ee:ff": {"color": "2700k", "brightness": 30}, "11:22:33:44:55:66": "off"}, "brightness": 50}
 }
 ```
 
-`colors` in place of `color` gives each bulb its own colour. A list goes round the bulbs in IP order: with five bulbs and three colours, the fourth and fifth start the list again, and a router that hands out new IPs can swap them. An object of MAC to colour sets exactly the bulbs it names, wherever their IPs move. Names ignore case, and spaces or underscores read as hyphens: `preset "Read Late"` finds `read-late`. Your agent uses `default` when you ask for light without naming a colour or brightness, and writes this file when you ask it to save one.
+`colors` in place of `color` gives each bulb its own colour. A list goes round the bulbs in IP order: with five bulbs and three colours, the fourth and fifth start the list again, and a router that hands out new IPs can swap them. An object of MAC to colour sets exactly the bulbs it names, wherever their IPs move. Any colour there may be `"off"`, or `{"color", "brightness"}` to give that bulb its own brightness. Names ignore case, and spaces or underscores read as hyphens: `preset "Read Late"` finds `read-late`. Your agent uses `default` when you ask for light without naming a colour or brightness, and writes this file when you ask it to save one.
 
 ## Your room
 

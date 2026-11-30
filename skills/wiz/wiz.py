@@ -47,21 +47,25 @@ def preset_key(name):
 
 
 def preset_looks(p):
-    """A preset entry's setPilot params, each with its brightness: a list to give out in turn,
-    or {mac: params} when "colors" names each bulb by MAC."""
+    """A preset entry's setPilot params: a list to give out in turn, or {mac: params} when
+    "colors" names each bulb by MAC. Each colour may be "off" or {"color", "brightness"}."""
     if "color" in p and "colors" in p:
         raise ValueError("use color or colors, not both")
     colors = p.get("colors", [p["color"]] if "color" in p else [None])
     if not isinstance(colors, (list, dict)) or not colors:
         raise ValueError("colors must be a non-empty list, or an object of MAC: colour")
-    dimming = {}
-    if "brightness" in p:
-        if not 10 <= p["brightness"] <= 100:
-            raise ValueError(f"brightness must be 10-100, got {p['brightness']}")
-        dimming = {"dimming": p["brightness"]}
 
-    def look(c):
-        return {**(parse_color(c) if c is not None else {}), **dimming}
+    def look(c, brightness=p.get("brightness")):
+        if c == "off":
+            return {"state": False}
+        if isinstance(c, dict):  # one bulb's own colour and brightness
+            return look(c.get("color"), c.get("brightness", brightness))
+        out = parse_color(c) if c is not None else {}
+        if brightness is not None:
+            if not 10 <= brightness <= 100:
+                raise ValueError(f"brightness must be 10-100, got {brightness}")
+            out["dimming"] = brightness
+        return out
 
     if isinstance(colors, dict):
         looks = {}
