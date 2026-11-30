@@ -39,11 +39,16 @@ Presets live on each computer in `~/.config/wiz/presets.json` (`$XDG_CONFIG_HOME
   "default": {"color": "2700k", "brightness": 60},
   "reading": {"color": "4000k", "brightness": 100},
   "movie": {"color": "#ff8800", "brightness": 30},
-  "party": {"colors": ["purple", "#ff1493", "blue"], "brightness": 80}
+  "party": {"colors": ["purple", "#ff1493", "blue"], "brightness": 80},
+  "evening": {"colors": {"aa:bb:cc:dd:ee:ff": "2700k", "11:22:33:44:55:66": "#ff8800"}, "brightness": 50}
 }
 ```
 
-`colors` in place of `color` spreads the list over the bulbs in turn, in IP order: with five bulbs and three colours, the fourth and fifth bulbs start the list again. Names ignore case, and spaces or underscores read as hyphens: `preset "Read Late"` finds `read-late`. Your agent uses `default` when you ask for light without naming a colour or brightness, and writes this file when you ask it to save one.
+`colors` in place of `color` gives each bulb its own colour. A list goes round the bulbs in IP order: with five bulbs and three colours, the fourth and fifth start the list again, and a router that hands out new IPs can swap them. An object of MAC to colour sets exactly the bulbs it names, wherever their IPs move. Names ignore case, and spaces or underscores read as hyphens: `preset "Read Late"` finds `read-late`. Your agent uses `default` when you ask for light without naming a colour or brightness, and writes this file when you ask it to save one.
+
+## Your room
+
+So your agent can design light for your room, it keeps `room.md` beside your presets: a sketch of the room, where the bed, desk and the rest are, and which bulb (by MAC) is where. Ask it to map your room: it lights one bulb at a time and asks where each is. Then ask for something like "warm over the bed, neutral at the desk" and it saves the result as a preset. Like presets, the file stays on your computer.
 
 ## Good to know
 

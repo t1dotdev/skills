@@ -25,12 +25,21 @@ Each change reads every bulb back and prints what it now shows; a line ending `F
 
 ## Presets
 
-Presets are the user's own, kept on their machine in `~/.config/wiz/presets.json` (under `$XDG_CONFIG_HOME` when that is set), never in this skill. A name maps to a colour, a brightness or both; `colors` in place of `color` spreads a list of colours over the bulbs in turn:
+Presets are the user's own, kept on their machine in `~/.config/wiz/presets.json` (under `$XDG_CONFIG_HOME` when that is set), never in this skill. A name maps to a colour, a brightness or both. In place of `color`, `colors` takes a list, given out to the bulbs in turn by IP order, or an object of MAC to colour, which sets exactly the bulbs it names:
 
 ```json
-{"reading": {"color": "3000k", "brightness": 100}, "party": {"colors": ["purple", "#ff1493", "blue"], "brightness": 80}}
+{"reading": {"color": "3000k", "brightness": 100},
+ "party": {"colors": ["purple", "#ff1493", "blue"], "brightness": 80},
+ "evening": {"colors": {"aabbccddeeff": "2700k", "112233445566": "#ff8800"}, "brightness": 50}}
 ```
 
 - To save, change or delete a preset the user names, edit that file (create it, and its folder, if missing), then run the preset once to show it.
 - Light asked for with no colour or brightness named is the `default` preset. With none saved, ask what they like and offer to save it as `default`.
 - Read the file before choosing a light for the user: their presets show what they like.
+
+## Room
+
+`room.md`, beside `presets.json`, is the user's room: its shape as a sketch, where the bed, desk and other things are, and a table of each bulb's spot, MAC and place.
+
+- Before designing a light for the room, read it, then give each bulb the colour its place calls for and save the design as a preset keyed by MAC.
+- With no `room.md`, offer to map the room: dim every bulb to `2700k` at 10%, light one bright red, ask where it is, and repeat for each bulb; ask for the room's shape and furniture too, then write the file and put the bulbs back as they were.

@@ -47,25 +47,39 @@ def preset_key(name):
 
 
 def preset_looks(p):
-    """One setPilot params per colour of a preset entry, each with the entry's brightness."""
+    """A preset entry's setPilot params, each with its brightness: a list to give out in turn,
+    or {mac: params} when "colors" names each bulb by MAC."""
     if "color" in p and "colors" in p:
         raise ValueError("use color or colors, not both")
     colors = p.get("colors", [p["color"]] if "color" in p else [None])
-    if not isinstance(colors, list) or not colors:
-        raise ValueError("colors must be a non-empty list")
+    if not isinstance(colors, (list, dict)) or not colors:
+        raise ValueError("colors must be a non-empty list, or an object of MAC: colour")
     dimming = {}
     if "brightness" in p:
         if not 10 <= p["brightness"] <= 100:
             raise ValueError(f"brightness must be 10-100, got {p['brightness']}")
         dimming = {"dimming": p["brightness"]}
-    looks = [{**(parse_color(c) if c is not None else {}), **dimming} for c in colors]
-    if not looks[0]:
+
+    def look(c):
+        return {**(parse_color(c) if c is not None else {}), **dimming}
+
+    if isinstance(colors, dict):
+        looks = {}
+        for mac, c in colors.items():
+            if len(mac_key(mac)) != 12:
+                raise ValueError(f"{mac!r} is not a MAC")
+            looks[mac_key(mac)] = look(c)
+        if not all(looks.values()):
+            raise ValueError("sets neither color nor brightness")
+        return looks
+    looks = [look(c) for c in colors]
+    if not all(looks):
         raise ValueError("sets neither color nor brightness")
     return looks
 
 
 def load_presets(path=PRESETS_FILE):
-    """{name: [setPilot params, ...]} from {"name": {"color" or "colors", "brightness"}}; {} with no file."""
+    """{name: looks} from {"name": {"color" or "colors", "brightness"}}, as preset_looks; {} with no file."""
     try:
         with open(path) as f:
             raw = json.load(f)
@@ -184,13 +198,24 @@ def cmd_discover(s, _args):
     return 0
 
 
-def cmd_set(s, args, looks):
-    """Each bulb gets the next look in turn: one look for all, or a preset's colours spread over them."""
-    failed = 0
-    took_set = []
-    # shortcut: colours go round the bulbs in IP order, which the router may reshuffle; key by MAC if that matters.
-    for i, ip in enumerate(resolve(s, args.targets)):
-        params = looks[i % len(looks)]
+def cmd_set(s, targets, looks):
+    """Set the bulbs: {mac: params} sets the bulbs it names; a list goes round the targets in turn."""
+    failed, plan, took_set = 0, [], []
+    if isinstance(looks, dict):
+        if targets:
+            sys.exit("This preset names its own bulbs by MAC; run it without a TARGET.")
+        by_mac = {mac_key(p.get("mac", "")): ip for ip, p in discover(s).items()}
+        for mac, params in looks.items():
+            if mac in by_mac:
+                plan.append((by_mac[mac], params))
+            else:
+                print(f"{mac}  FAILED: did not answer")
+                failed += 1
+    else:
+        # shortcut: a list's colours go round the bulbs in IP order, which the router may reshuffle;
+        # a preset keyed by MAC is the stable form.
+        plan = [(ip, looks[i % len(looks)]) for i, ip in enumerate(resolve(s, targets))]
+    for ip, params in plan:
         reply = request(s, ip, "setPilot", params)
         if reply and reply.get("result", {}).get("success"):
             took_set.append((ip, params))
@@ -248,11 +273,13 @@ def main():
         looks = [{"state": True, "dimming": args.percent}]
     elif args.cmd == "color":
         looks = [{"state": True, **args.color}]
+    elif args.cmd == "preset" and isinstance(args.preset, dict):
+        looks = {mac: {"state": True, **look} for mac, look in args.preset.items()}
     elif args.cmd == "preset":
         looks = [{"state": True, **look} for look in args.preset]
     else:
         looks = [{"state": args.cmd == "on"}]
-    return cmd_set(s, args, looks)
+    return cmd_set(s, args.targets, looks)
 
 
 if __name__ == "__main__":

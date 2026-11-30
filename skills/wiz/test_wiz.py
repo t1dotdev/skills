@@ -10,7 +10,10 @@ with tempfile.TemporaryDirectory() as d:
     assert load_presets(path) == {}  # no file yet: no presets, no error
     with open(path, "w") as f:
         json.dump({"Read Late": {"color": "2700k", "brightness": 60}, "red": {"color": "red"},
-                   "dim": {"brightness": 20}, "party": {"colors": ["red", "#0000ff"], "brightness": 50}}, f)
+                   "dim": {"brightness": 20}, "party": {"colors": ["red", "#0000ff"], "brightness": 50},
+                   "desk": {"colors": {"AA:BB:CC:DD:EE:FF": "warm", "112233445566": "#0000ff"}, "brightness": 40}}, f)
+    assert parse_preset("desk", path) == {"aabbccddeeff": {"temp": 2700, "dimming": 40},
+                                          "112233445566": {"r": 0, "g": 0, "b": 255, "dimming": 40}}
     assert parse_preset("read late", path) == parse_preset("read_late", path) == [{"temp": 2700, "dimming": 60}]
     assert parse_preset("red", path) == [{"r": 255, "g": 0, "b": 0}]
     assert parse_preset("dim", path) == [{"dimming": 20}]
@@ -18,7 +21,8 @@ with tempfile.TemporaryDirectory() as d:
                                            {"r": 0, "g": 0, "b": 255, "dimming": 50}]
     bad_files = ({"x": {"color": "mauve"}}, {"x": {"brightness": 5}}, {"x": {}}, {"x": "3000k"}, [1],
                  {"x": {"colors": []}}, {"x": {"colors": "red"}}, {"x": {"colors": ["red", "mauve"]}},
-                 {"x": {"color": "red", "colors": ["blue"]}})
+                 {"x": {"color": "red", "colors": ["blue"]}}, {"x": {"colors": {}}},
+                 {"x": {"colors": {"bedroom": "red"}}}, {"x": {"colors": {"aabbccddeeff": "mauve"}}})
     for bad in [("disco", None)] + [("x", b) for b in bad_files]:
         if bad[1] is not None:
             with open(path, "w") as f:
