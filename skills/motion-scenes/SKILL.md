@@ -15,7 +15,7 @@ Its words:
 - **Rest frame**: the finished take, standing still. Every verb ends on its element's own style, so a scene with nothing running is its rest frame; a browser with no script, or with reduced motion, shows exactly that.
 - **Base layer**: what is there before a take and between takes, in its waiting state. **Take layer**: everything one take adds.
 
-In this skill's base directory: `scene.css` (the verbs, each with what it needs of its element), `scene.tsx` (`useLoop`, `useMounted`, `delay`, and the parts `Tap`, `Mark`, `Rays`), `example.tsx` (a whole scene to copy the shape of) and `film.mjs` (films a scene into stills).
+In this skill's base directory (`<base>` below): `scene.css` (the verbs, each with what it needs of its element), `scene.tsx` (`useLoop`, `useMounted`, `delay`, and the parts `Tap`, `Mark`, `Rays`), `example.tsx` (a whole scene to copy the shape of) and `film.mjs` (films a scene into stills).
 
 ## 1. Write the take
 
@@ -32,7 +32,7 @@ Done when the sentence has three to six clauses and each names one element and w
 
 ## 2. Bring the kit
 
-A project with no `scene.css` gets `scene.css` and `scene.tsx` copied from here to beside its components, the stylesheet imported once. Then read `example.tsx` whole.
+A project with no `scene.css` gets `scene.css` and `scene.tsx` copied from here to beside its components, and one `@import` of `scene.css` in its global stylesheet. Then read `example.tsx` whole. The example is written in Tailwind; in plain CSS `@container` is `container-type: inline-size` and every other class is a position or a size.
 
 Outside React the loop is the same trick: every take, replace the take layer's node with a clone of itself.
 
@@ -47,7 +47,7 @@ Draw the finished take as a still picture first, with no verb on anything.
 - **Take layer**: one `absolute inset-0` box after the base, holding everything the take adds, each element styled as it stands when the take is over.
 - **Cover**: a change of state is its own element in the take layer, laid over the old state on the base: the done light over the waiting light, a hair larger; the typed value on an opaque ground over its blank bar; the filled slot over the empty one. Fading the take layer then rewinds the scene for nothing.
 
-Done when a still at 390 wide and one at 1440 wide (`film.mjs`, `--frames 1`) read as the end of the story with nothing clipped or overlapping, and with the take layer hidden they read as its start.
+Done when a still at 390 wide and one at 1440 wide (`film.mjs` in step 6, with `--frames 1`) read as the end of the story with nothing clipped or overlapping, and the same two stills with the take layer commented out read as its start.
 
 ## 4. Set it in motion
 
@@ -72,13 +72,13 @@ An element carries one verb; combine verbs by nesting elements. A thing that sho
 
 Timing that reads:
 
-- The first beat comes 300 to 900ms in, so the waiting base is seen.
-- A press is a `Tap` on the control; what it causes follows 150ms later.
+- The first beat comes 200 to 900ms in, so the waiting base is seen.
+- A press is a `Tap` on the control; what it causes follows 150 to 250ms later.
 - A toss lands 640ms after it starts; what the landing causes waits for it.
-- One thing moves at a time: a beat starts as the one before it lands.
+- One thing moves at a time: a beat starts once the one before it has landed.
 - Siblings go in a stagger: 90 to 130ms apart when they travel, 40ms apart for a wash of colour.
 - `Mark` is the last beat, 150 to 350ms after the final state.
-- The finished take holds 2 to 3 seconds before it leaves. A whole take is 6 to 9 seconds.
+- The finished take holds 1.5 to 3 seconds before it leaves. A whole take is 6 to 9 seconds.
 
 ## 5. Close the loop
 
@@ -102,7 +102,7 @@ const live = useMounted();
 
 ## 6. Film it
 
-A scene is judged from stills:
+A scene is judged from stills. `film.mjs` needs Node 22 and Chrome (`CHROME` names the binary when it is not found); `<url>` is the scene's page on the project's dev server and `<selector>` its panel:
 
 ```bash
 node <base>/film.mjs <url> <selector> --out <dir>               # 24 frames over 12s, desktop

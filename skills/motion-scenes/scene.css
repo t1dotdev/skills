@@ -58,7 +58,11 @@
 .scene-pulse {
   animation: scene-pulse 0.35s ease-out both;
 }
-/* A light band crosses its clipped parent once. Own style: opacity 0. */
+/*
+ * A light band crosses its clipped parent once. Make it about 30% of the
+ * parent's width, with a gradient that is clear at both edges. Own style:
+ * opacity 0.
+ */
 .scene-scan {
   animation: scene-scan 0.7s cubic-bezier(0.4, 0, 0.6, 1) both;
 }
@@ -106,7 +110,8 @@
   animation: scene-leave 0.4s ease-in both;
 }
 @media (prefers-reduced-motion: reduce) {
-  [class*="scene-"] {
+  [class^="scene-"],
+  [class*=" scene-"] {
     animation: none !important;
   }
 }

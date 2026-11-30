@@ -1,6 +1,6 @@
 import { type CSSProperties } from "react";
 
-import { delay, Mark, Tap, useLoop, useMounted } from "./scene";
+import { delay, Mark, useLoop, useMounted } from "./scene";
 
 /**
  * A whole scene, to copy the shape of: "a file is dropped, it uploads, its
@@ -14,12 +14,12 @@ import { delay, Mark, Tap, useLoop, useMounted } from "./scene";
  */
 const TAKE = 6500;
 const DROP_AT = 300;
-/** A toss lands 85% of the way through its 750ms. */
-const LANDS = 640;
-const UPLOAD_AT = 1200;
+/** A toss lands 85% of the way through its 750ms: the upload waits for it. */
+const UPLOAD_AT = DROP_AT + 640 + 260;
 const UPLOAD_MS = 1100;
 const ROW_AT = UPLOAD_AT + UPLOAD_MS + 100;
-const DONE_AT = ROW_AT + 700;
+/** The name is typed by `ROW_AT + 600`; the mark follows it. */
+const DONE_AT = ROW_AT + 800;
 const LEAVE_AT = TAKE - 700;
 
 /** The files the scene plays through, one a take. */
@@ -97,10 +97,6 @@ function UploadScene() {
               <span className={`${BAR} top-[8cqw] left-[3cqw] w-[5cqw]`} />
             </span>
           </span>
-          <Tap
-            at={DROP_AT + LANDS}
-            className="top-[13cqw] left-[16cqw] size-[20cqw]"
-          />
 
           {/* The bar fills: the typing verb with a linear timing function. */}
           <span
