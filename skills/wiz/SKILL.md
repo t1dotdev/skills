@@ -13,6 +13,7 @@ python3 <base>/wiz.py on [TARGET...]                    # back on its last setti
 python3 <base>/wiz.py off [TARGET...]
 python3 <base>/wiz.py brightness PERCENT [TARGET...]    # 10-100, turns the bulb on
 python3 <base>/wiz.py color COLOR [TARGET...]           # name, #rrggbb, r,g,b or 2200k-6500k, turns the bulb on
+python3 <base>/wiz.py preset NAME [TARGET...]           # dev, cozy-dev, evening-cozy-dev, turns the bulb on
 ```
 
 Each change reads every bulb back and prints what it now shows; a line ending `FAILED`, and exit 1, marks a bulb that did not answer or did not take the change. Report to the user from those lines.
@@ -20,4 +21,4 @@ Each change reads every bulb back and prints what it now shows; a line ending `F
 - Bulbs carry no names on the network: the room names the user sees live in WiZ's cloud app. When the user names one bulb ("the bedroom light"), run `discover` and ask which IP or MAC it is.
 - The router hands out the IPs and may change them; a MAC stays. Prefer the MAC when you note a bulb for later.
 - `discover` listens for 4 seconds; a bulb switched off at the wall answers nothing.
-- `color --help` lists the colour names.
+- `color --help` lists the colour names; `preset --help`, each preset's temperature and brightness.

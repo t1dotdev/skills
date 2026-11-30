@@ -14,6 +14,20 @@ NAMES = {
     "warm": 2700, "daylight": 5000, "white": 4000, "cool": 6500,
 }
 KELVIN = (2200, 6500)
+PRESETS = {  # white light for screen work: (kelvin, brightness %)
+    "dev": (4000, 90),
+    "cozy-dev": (3000, 80),
+    "evening-cozy-dev": (2700, 70),
+}
+
+
+def parse_preset(text):
+    """A preset's setPilot params; spaces or underscores in the name read as hyphens."""
+    key = re.sub(r"[\s_]+", "-", text.strip().lower())
+    if key not in PRESETS:
+        raise ValueError(f"unknown preset {text!r}: use {', '.join(PRESETS)}")
+    temp, dimming = PRESETS[key]
+    return {"temp": temp, "dimming": dimming}
 
 
 def parse_color(text):
@@ -165,11 +179,14 @@ def percent(text):
     return v
 
 
-def color(text):
-    try:
-        return parse_color(text)
-    except ValueError as e:
-        raise argparse.ArgumentTypeError(str(e))
+def arg(parse):
+    """An argparse type that keeps the parser's own error words."""
+    def check(text):
+        try:
+            return parse(text)
+        except ValueError as e:
+            raise argparse.ArgumentTypeError(str(e))
+    return check
 
 
 def main():
@@ -182,8 +199,12 @@ def main():
     b.add_argument("percent", type=percent)
     b.add_argument("targets", nargs="*", help="IP or MAC; none = all")
     c = sub.add_parser("color", help="set colour or white temperature and turn on")
-    c.add_argument("color", type=color, help=f"{', '.join(NAMES)}, #rrggbb, r,g,b or 2200k-6500k")
+    c.add_argument("color", type=arg(parse_color), help=f"{', '.join(NAMES)}, #rrggbb, r,g,b or 2200k-6500k")
     c.add_argument("targets", nargs="*", help="IP or MAC; none = all")
+    p = sub.add_parser("preset", help="set a white-light preset and turn on")
+    p.add_argument("preset", type=arg(parse_preset),
+                   help=", ".join(f"{n} ({k}K {d}%%)" for n, (k, d) in PRESETS.items()))
+    p.add_argument("targets", nargs="*", help="IP or MAC; none = all")
     args = ap.parse_args()
 
     s = open_socket()
@@ -193,6 +214,8 @@ def main():
         params = {"state": True, "dimming": args.percent}
     elif args.cmd == "color":
         params = {"state": True, **args.color}
+    elif args.cmd == "preset":
+        params = {"state": True, **args.preset}
     else:
         params = {"state": args.cmd == "on"}
     return cmd_set(s, args, params)
