@@ -278,7 +278,11 @@ def main():
     p = sub.add_parser("preset", help="set a saved preset and turn on")
     p.add_argument("preset", type=arg(parse_preset), help=f"a name saved in {PRESETS_FILE}")
     p.add_argument("targets", nargs="*", help="IP or MAC; none = all")
+    h = sub.add_parser("help", help="show this help, or one command's")
+    h.add_argument("topic", nargs="?", choices=list(sub.choices), metavar="COMMAND")
     args = ap.parse_args()
+    if args.cmd == "help":
+        ap.parse_args([args.topic, "--help"] if args.topic else ["--help"])  # prints, exits 0
 
     s = open_socket()
     if args.cmd == "discover":

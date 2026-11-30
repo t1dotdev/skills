@@ -25,6 +25,7 @@ python3 wiz.py brightness 40                 # 10-100
 python3 wiz.py color warm                    # a name, #rrggbb, r,g,b or 2200k-6500k
 python3 wiz.py color '#ff8800' aa:bb:cc:dd:ee:ff
 python3 wiz.py preset reading
+python3 wiz.py help                          # every command; `help color` for one
 ```
 
 Name bulbs by IP or MAC, or name none to act on every bulb that answers. Brightness, colour and preset also turn a bulb on. After each change every bulb is read back and its state printed; a line ending `FAILED`, and exit code 1, means a bulb did not answer or did not take the change.
